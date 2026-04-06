@@ -1,7 +1,7 @@
 # time_tracker_v1
 
 ## Abstract
-Time Tracker V1 is a command line app written in Python that helps you track what you do with your time.
+Time Tracker V1 is a command line app that helps you track what you do with your time.
 Time Tracker is intended to motivate you to spend your time wisely and give you insights into how you are spending your time so that you can make better decisions in the future. 
 It can be used for work, studying, chores, fitness, reading, etc. 
 Whatever the use case may be, Time Tracker helps you track how you are spending your time. 
