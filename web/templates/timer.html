@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Timer — Time Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Timer</h1>
+</div>
+
+<!-- Setup section -->
+<div class="card" id="setup">
+  <div class="card-title">Start a Timer</div>
+
+  <div class="form-group">
+    <label for="t-name">Task name <span style="color:#dc2626">*</span></label>
+    <input id="t-name" type="text" placeholder="What are you working on?" autofocus>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="t-tags">Tags</label>
+      <input id="t-tags" type="text" placeholder="work,coding" list="tag-options">
+      <datalist id="tag-options">
+        {% for tag in all_tags %}<option value="{{ tag }}">{% endfor %}
+      </datalist>
+    </div>
+    <div class="form-group">
+      <label for="t-project">Project</label>
+      <select id="t-project">
+        <option value="">No project</option>
+        {% for p in all_projects %}
+          <option value="{{ p }}">{{ p }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <button class="btn btn-success btn-lg" id="start-btn">Start Timer</button>
+</div>
+
+<!-- Running section (hidden until started) -->
+<div class="card" id="running" style="display:none;">
+  <div class="timer-wrap">
+    <div class="timer-task-name" id="running-name"></div>
+    <div class="timer-display" id="elapsed">00:00:00</div>
+    <div class="timer-actions">
+      <button class="btn btn-primary btn-lg" id="save-btn">Stop &amp; Save</button>
+      <button class="btn btn-secondary btn-lg" id="discard-btn">Discard</button>
+    </div>
+  </div>
+
+  <!-- Hidden form posted on save -->
+  <form id="save-form" method="post" action="{{ url_for('timer_save') }}" style="display:none;">
+    <input type="hidden" name="name"        id="f-name">
+    <input type="hidden" name="tags"        id="f-tags">
+    <input type="hidden" name="project"     id="f-project">
+    <input type="hidden" name="duration_sec" id="f-duration">
+  </form>
+</div>
+
+<script>
+  const setupEl   = document.getElementById('setup');
+  const runningEl = document.getElementById('running');
+  const elapsedEl = document.getElementById('elapsed');
+  const nameInput = document.getElementById('t-name');
+
+  let startTime = null;
+  let ticker = null;
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function tick() {
+    const sec = Math.floor((Date.now() - startTime) / 1000);
+    elapsedEl.textContent =
+      pad(Math.floor(sec / 3600)) + ':' +
+      pad(Math.floor((sec % 3600) / 60)) + ':' +
+      pad(sec % 60);
+  }
+
+  document.getElementById('start-btn').addEventListener('click', () => {
+    const name = nameInput.value.trim();
+    if (!name) { nameInput.focus(); nameInput.style.borderColor = '#dc2626'; return; }
+    nameInput.style.borderColor = '';
+
+    startTime = Date.now();
+    document.getElementById('running-name').textContent = name;
+    setupEl.style.display   = 'none';
+    runningEl.style.display = 'block';
+    ticker = setInterval(tick, 1000);
+    tick();
+  });
+
+  document.getElementById('save-btn').addEventListener('click', () => {
+    clearInterval(ticker);
+    const sec = Math.floor((Date.now() - startTime) / 1000);
+    document.getElementById('f-name').value     = nameInput.value.trim();
+    document.getElementById('f-tags').value     = document.getElementById('t-tags').value;
+    document.getElementById('f-project').value  = document.getElementById('t-project').value;
+    document.getElementById('f-duration').value = sec;
+    document.getElementById('save-form').submit();
+  });
+
+  document.getElementById('discard-btn').addEventListener('click', () => {
+    if (confirm('Discard this timer? Nothing will be saved.')) {
+      clearInterval(ticker);
+      window.location.href = '/';
+    }
+  });
+</script>
+{% endblock %}

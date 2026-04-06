@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Projects — Time Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Projects</h1>
+</div>
+
+<!-- Create form -->
+<div class="card" style="max-width:560px;">
+  <div class="card-title">New Project</div>
+  <form method="post" action="{{ url_for('projects_create') }}">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="proj-name">Name <span style="color:#dc2626">*</span></label>
+        <input id="proj-name" name="name" type="text" placeholder="Project name" required>
+      </div>
+      <div class="form-group">
+        <label for="proj-desc">Description</label>
+        <input id="proj-desc" name="description" type="text" placeholder="Optional">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Create</button>
+  </form>
+</div>
+
+<!-- Project list -->
+<div class="card" style="padding:0; overflow:hidden;">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Status</th>
+          <th>Description</th>
+          <th class="num">Entries</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if projects %}
+          {% for p in projects %}
+          <tr>
+            <td>{{ p.name }}</td>
+            <td>
+              <span class="badge badge-{{ p.status }}">{{ p.status }}</span>
+            </td>
+            <td class="muted">{{ p.description or '' }}</td>
+            <td class="num">{{ p.entry_count }}</td>
+            <td>
+              <div class="actions">
+                <!-- Archive / Unarchive -->
+                <form method="post" action="{{ url_for('projects_archive') }}">
+                  <input type="hidden" name="name" value="{{ p.name }}">
+                  {% if p.status == 'active' %}
+                    <input type="hidden" name="action" value="archive">
+                    <button type="submit" class="btn btn-secondary btn-sm">Archive</button>
+                  {% else %}
+                    <input type="hidden" name="action" value="unarchive">
+                    <button type="submit" class="btn btn-secondary btn-sm">Restore</button>
+                  {% endif %}
+                </form>
+                <!-- Delete -->
+                <form method="post" action="{{ url_for('projects_delete') }}"
+                      onsubmit="return confirm('Delete project \'{{ p.name }}\'?')">
+                  <input type="hidden" name="name" value="{{ p.name }}">
+                  <button type="submit" class="btn btn-danger btn-sm"
+                    {% if p.entry_count > 0 %}disabled title="Has entries — reassign them first"{% endif %}>
+                    Delete
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="5" class="empty">No projects yet.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

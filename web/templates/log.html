@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Log — Time Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Log</h1>
+  <div class="actions">
+    <a href="{{ url_for('log', period=period, tags=tags_str, project=project, format='csv') }}"
+       class="btn btn-secondary btn-sm">Export CSV</a>
+    <a href="{{ url_for('add') }}" class="btn btn-primary btn-sm">+ Add Entry</a>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card">
+  <form method="get" action="{{ url_for('log') }}" class="filters">
+    <div class="form-group">
+      <label>Period</label>
+      <select name="period">
+        {% for value, label in periods %}
+          <option value="{{ value }}" {% if value == period %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Tags</label>
+      <input name="tags" value="{{ tags_str }}" placeholder="work,coding" style="min-width:140px">
+    </div>
+
+    <div class="form-group">
+      <label>Project</label>
+      <select name="project">
+        <option value="">All projects</option>
+        {% for p in all_projects %}
+          <option value="{{ p }}" {% if p == project %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>&nbsp;</label>
+      <button type="submit" class="btn btn-secondary">Filter</button>
+    </div>
+  </form>
+</div>
+
+<!-- Entries table -->
+<div class="card" style="padding:0; overflow:hidden;">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Date</th>
+          <th>Task</th>
+          <th class="num">Duration</th>
+          <th>Project</th>
+          <th>Tags</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if entries %}
+          {% for e in entries %}
+          <tr>
+            <td class="muted">{{ e.id }}</td>
+            <td>{{ fmt_date(e.start_time) }}</td>
+            <td>{{ e.name }}</td>
+            <td class="num">{{ fmt_duration(e.duration_sec) }}</td>
+            <td>{{ e.project_name or '' }}</td>
+            <td>
+              {% for t in e.tags %}<span class="tag">#{{ t }}</span>{% endfor %}
+            </td>
+            <td>
+              <div class="actions">
+                <a href="{{ url_for('edit', entry_id=e.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                <form method="post" action="{{ url_for('delete_entry_route', entry_id=e.id) }}"
+                      onsubmit="return confirm('Delete this entry?')">
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+          <tr class="total-row">
+            <td colspan="3">Total</td>
+            <td class="num">{{ fmt_duration(total_sec) }}</td>
+            <td colspan="3"></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="empty">No entries found for this period.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Time Tracker{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="brand" href="/">Time Tracker</a>
+    <div class="nav-links">
+      <a href="{{ url_for('log') }}"      {% if request.endpoint == 'log' %}class="active"{% endif %}>Log</a>
+      <a href="{{ url_for('timer') }}"    {% if request.endpoint == 'timer' %}class="active"{% endif %}>Timer</a>
+      <a href="{{ url_for('add') }}"      {% if request.endpoint == 'add' %}class="active"{% endif %}>Add Entry</a>
+      <a href="{{ url_for('summary') }}"  {% if request.endpoint == 'summary' %}class="active"{% endif %}>Summary</a>
+      <a href="{{ url_for('tags') }}"     {% if request.endpoint == 'tags' %}class="active"{% endif %}>Tags</a>
+      <a href="{{ url_for('projects') }}" {% if request.endpoint == 'projects' %}class="active"{% endif %}>Projects</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

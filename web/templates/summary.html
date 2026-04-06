@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Summary — Time Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Summary</h1>
+</div>
+
+<!-- Filters -->
+<div class="card">
+  <form method="get" action="{{ url_for('summary') }}" class="filters">
+    <div class="form-group">
+      <label>Period</label>
+      <select name="period">
+        {% for value, label in periods %}
+          <option value="{{ value }}" {% if value == period %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Tags</label>
+      <input name="tags" value="{{ tags_str }}" placeholder="work,coding" style="min-width:140px">
+    </div>
+    <div class="form-group">
+      <label>Project</label>
+      <select name="project">
+        <option value="">All projects</option>
+        {% for p in all_projects %}
+          <option value="{{ p }}" {% if p == project %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>&nbsp;</label>
+      <button type="submit" class="btn btn-secondary">Filter</button>
+    </div>
+  </form>
+</div>
+
+{% if total_sec == 0 %}
+  <div class="card"><p class="empty">No entries found for this period.</p></div>
+{% else %}
+  <!-- Total -->
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-value">{{ fmt_duration(total_sec) }}</div>
+      <div class="stat-label">Total Tracked</div>
+    </div>
+  </div>
+
+  <!-- By Project -->
+  {% if project_totals %}
+  <div class="card" style="padding:0; overflow:hidden;">
+    <div style="padding:1rem 1.25rem .5rem; font-size:.8rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:#6b7280;">By Project</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Project</th><th class="num">Duration</th></tr></thead>
+        <tbody>
+          {% for name, sec in project_totals %}
+          <tr>
+            <td>{{ name }}</td>
+            <td class="num">{{ fmt_duration(sec) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- By Tag -->
+  {% if tag_totals %}
+  <div class="card" style="padding:0; overflow:hidden;">
+    <div style="padding:1rem 1.25rem .5rem; font-size:.8rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:#6b7280;">By Tag</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tag</th><th class="num">Duration</th></tr></thead>
+        <tbody>
+          {% for name, sec in tag_totals %}
+          <tr>
+            <td><span class="tag">#{{ name }}</span></td>
+            <td class="num">{{ fmt_duration(sec) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Top Tasks -->
+  <div class="card" style="padding:0; overflow:hidden;">
+    <div style="padding:1rem 1.25rem .5rem; font-size:.8rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:#6b7280;">Top Tasks</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Task</th><th class="num">Duration</th></tr></thead>
+        <tbody>
+          {% for name, sec in task_totals %}
+          <tr>
+            <td>{{ name }}</td>
+            <td class="num">{{ fmt_duration(sec) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

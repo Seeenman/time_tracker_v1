@@ -13,6 +13,7 @@ dependencies = [
     "questionary>=2",
     "pytimeparse>=1.1",
     "python-dateutil>=2.9",
+    "flask>=3",
 ]
 
 [project.scripts]

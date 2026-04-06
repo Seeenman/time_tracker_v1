@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Add Entry — Time Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Add Entry</h1>
+</div>
+
+<div class="card" style="max-width:560px;">
+  <form method="post" action="{{ url_for('add') }}">
+
+    <div class="form-group">
+      <label for="name">Task name <span style="color:#dc2626">*</span></label>
+      <input id="name" name="name" type="text" placeholder="What did you work on?" autofocus required>
+    </div>
+
+    <div class="form-group">
+      <label for="duration">Duration <span style="color:#dc2626">*</span></label>
+      <input id="duration" name="duration" type="text" placeholder="1:30" required>
+      <div class="form-hint">HH:MM format — e.g. 1:30 for one hour thirty minutes</div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="tags">Tags</label>
+        <input id="tags" name="tags" type="text" placeholder="work,coding" list="tag-options">
+        <datalist id="tag-options">
+          {% for tag in all_tags %}<option value="{{ tag }}">{% endfor %}
+        </datalist>
+        <div class="form-hint">Comma-separated</div>
+      </div>
+      <div class="form-group">
+        <label for="project">Project</label>
+        <select id="project" name="project">
+          <option value="">No project</option>
+          {% for p in all_projects %}
+            <option value="{{ p }}">{{ p }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="at">Start time <span class="muted">(optional)</span></label>
+      <input id="at" name="at" type="text" placeholder="e.g. 14:30 or 2024-01-15 09:00">
+      <div class="form-hint">Leave blank to use now minus duration</div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary">Save Entry</button>
+      <a href="{{ url_for('log') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

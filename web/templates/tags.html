@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Tags — Time Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Tags</h1>
+</div>
+
+<!-- Rename form -->
+<div class="card" style="max-width:480px;">
+  <div class="card-title">Rename Tag</div>
+  <form method="post" action="{{ url_for('tags_rename') }}" class="filters">
+    <div class="form-group">
+      <label>Current name</label>
+      <input name="old" type="text" placeholder="old-name" list="tag-list">
+      <datalist id="tag-list">
+        {% for tag in tags %}<option value="{{ tag.name }}">{% endfor %}
+      </datalist>
+    </div>
+    <div class="form-group">
+      <label>New name</label>
+      <input name="new" type="text" placeholder="new-name">
+    </div>
+    <div class="form-group">
+      <label>&nbsp;</label>
+      <button type="submit" class="btn btn-primary">Rename</button>
+    </div>
+  </form>
+</div>
+
+<!-- Tag list -->
+<div class="card" style="padding:0; overflow:hidden;">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tag</th>
+          <th class="num">Entries</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if tags %}
+          {% for tag in tags %}
+          <tr>
+            <td><span class="tag">#{{ tag.name }}</span></td>
+            <td class="num">{{ tag.cnt }}</td>
+            <td>
+              <form method="post" action="{{ url_for('tags_delete') }}"
+                    onsubmit="return confirm('Delete tag #{{ tag.name }}? Its associations will be removed.')">
+                <input type="hidden" name="name" value="{{ tag.name }}">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="3" class="empty">No tags yet.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

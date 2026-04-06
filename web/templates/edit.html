@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Edit Entry #{{ entry.id }} — Time Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Edit Entry <span class="muted">#{{ entry.id }}</span></h1>
+</div>
+
+<div class="card" style="max-width:560px;">
+  <form method="post" action="{{ url_for('edit', entry_id=entry.id) }}">
+
+    <div class="form-group">
+      <label for="name">Task name <span style="color:#dc2626">*</span></label>
+      <input id="name" name="name" type="text" value="{{ entry.name }}" required autofocus>
+    </div>
+
+    <div class="form-group">
+      <label for="duration">Duration <span style="color:#dc2626">*</span></label>
+      <input id="duration" name="duration" type="text"
+             value="{{ fmt_duration(entry.duration_sec) }}" required>
+      <div class="form-hint">HH:MM format</div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="tags">Tags</label>
+        <input id="tags" name="tags" type="text"
+               value="{{ entry.tags | join(',') }}" list="tag-options">
+        <datalist id="tag-options">
+          {% for tag in all_tags %}<option value="{{ tag }}">{% endfor %}
+        </datalist>
+        <div class="form-hint">Comma-separated. Leave blank to remove all.</div>
+      </div>
+      <div class="form-group">
+        <label for="project">Project</label>
+        <select id="project" name="project">
+          <option value="">No project</option>
+          {% for p in all_projects %}
+            <option value="{{ p }}" {% if p == entry.project_name %}selected{% endif %}>{{ p }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+      <a href="{{ url_for('log') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
